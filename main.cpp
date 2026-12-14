@@ -2,10 +2,19 @@
 #include <sstream>
 #include <unordered_map>
 #include <vector>
+#include <chrono>
 using namespace std;
+unordered_map<string,string> mp;
+unordered_map<string,chrono::steady_clock::time_point> exp_mp;
+
+void expiry(string &s,int n){
+    auto current = chrono::steady_clock::now();
+    auto expiration = current + chrono::seconds(n);
+    exp_mp[s] = expiration;
+}
+
 
 int main() {
-    unordered_map<string,string> mp;
    
     while(true){
         string input;
@@ -25,7 +34,12 @@ int main() {
                 cout << "Inserted" << endl;
             }
             if(dict[0] == "GET"){
+                if(mp.find(dict[1]) != mp.end() && chrono::steady_clock::now() <= exp_mp[dict[1]]){
                 cout << mp[dict[1]] << endl;
+                }
+                else{
+                    cout << "NULl" << endl; 
+                }
             }
             if(dict[0] == "DEL"){
                 mp.erase(dict[1]);
@@ -96,6 +110,9 @@ int main() {
                 for(int i = 1;i<dict.size();i++){
                     cout << mp[dict[i]] << endl;
                 }
+            }
+            if(dict[0] == "EXPIRE"){
+                expiry(dict[1],stoi(dict[2]));
             }
             
             
