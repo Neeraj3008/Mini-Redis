@@ -4,10 +4,13 @@
 
 #include "database.h"
 #include "command_handler.h"
+#include "logger.h"
 
 int main() {
     Database db;
     CommandHandler handler(db);
+    Logger logger;
+    logger.log("Database initialised");
 
     std::string input;
 

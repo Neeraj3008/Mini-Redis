@@ -12,4 +12,5 @@ add_executable(mini_redis
     src/main.cpp
     src/database.cpp
     src/command_handler.cpp
+    src/logger.cpp
 )
