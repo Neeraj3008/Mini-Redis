@@ -10,6 +10,8 @@ class Database{
     private:
         std::unordered_map<std::string , std::string> data;
         std::unordered_map<std::string , std::chrono::steady_clock::time_point> expiry_mp;
+
+        bool remove_if_expired(const std::string& key);
     
     public:
         void set(const std::string& key , const std::string& value);
@@ -21,5 +23,7 @@ class Database{
         bool exists(const std::string& key);
 
         void append(const std::string& key, const std::string& value);
+
+        void expire(const std::string& key , const int& time);
 };
 #endif

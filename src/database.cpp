@@ -1,7 +1,21 @@
 #include "database.h"
 #include<iostream>
-#include<optional>
-#include<algorithm>
+#include <chrono>
+
+bool Database::remove_if_expired(const std::string& key){
+    auto expiry = expiry_mp.find(key);
+    if(expiry == expiry_mp.end()){
+        return false;
+    }
+
+    if(std::chrono::steady_clock::now() < expiry->second){
+        return false;
+    }
+
+    data.erase(key);
+    expiry_mp.erase(expiry);
+    return true;
+}
 
 void Database::set(const std::string& key , const std::string& value){
     data[key] = value;
@@ -9,6 +23,10 @@ void Database::set(const std::string& key , const std::string& value){
 }
 
 std::string Database::get(const std::string& key){
+    if(remove_if_expired(key)){
+        return "";
+    }
+
     auto it= data.find(key);
     if(it != data.end()){
         return it->second;
@@ -19,6 +37,8 @@ std::string Database::get(const std::string& key){
 }
 
 bool Database::del(const std::string& key){
+    remove_if_expired(key);
+
     auto it  = data.find(key);
     if(it == data.end()){
         return false;
@@ -30,6 +50,10 @@ bool Database::del(const std::string& key){
     }
 }
 bool Database::exists(const std::string& key){
+    if(remove_if_expired(key)){
+        return false;
+    }
+
     auto it  = data.find(key);
     if(it == data.end()){
         return false;
@@ -40,6 +64,11 @@ bool Database::exists(const std::string& key){
 
 }
 void Database::append(const std::string& key, const std::string& value){
+    if(remove_if_expired(key)){
+        std::cout << "no such key" << std::endl;
+        return;
+    }
+
     auto it  = data.find(key);
     if(it == data.end()){
         std::cout << "no such key" << std::endl;
@@ -50,4 +79,22 @@ void Database::append(const std::string& key, const std::string& value){
 
     }
 
+}
+void Database::expire(const std::string& key , const int& time){
+    if(data.find(key) == data.end()){
+        std::cout << "NO such Key" << std::endl;
+        return;
+    }
+
+    if(time <= 0){
+        data.erase(key);
+        expiry_mp.erase(key);
+        return;
+    }
+
+    auto now = std::chrono::steady_clock::now();
+    auto end = now + std::chrono::seconds(time);
+
+    expiry_mp[key] = end;
+    
 }
