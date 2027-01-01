@@ -98,3 +98,34 @@ void Database::expire(const std::string& key , const int& time){
     expiry_mp[key] = end;
     
 }
+
+int Database::ttl(const std::string& key){
+    if(remove_if_expired(key)){
+        return -2;
+    }
+
+    if(data.find(key) == data.end()){
+        return -2;
+    }
+
+    auto expiry = expiry_mp.find(key);
+    if(expiry == expiry_mp.end()){
+        return -1;
+    }
+
+    auto remaining = expiry->second - std::chrono::steady_clock::now();
+    if(remaining <= std::chrono::steady_clock::duration::zero()){
+        remove_if_expired(key);
+        return -2;
+    }
+
+    return static_cast<int>(std::chrono::duration_cast<std::chrono::seconds>(remaining).count());
+}
+
+bool Database::persist(const std::string& key){
+    if(remove_if_expired(key) || data.find(key) == data.end()){
+        return false;
+    }
+
+    return expiry_mp.erase(key) > 0;
+}

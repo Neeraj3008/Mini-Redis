@@ -25,5 +25,9 @@ class Database{
         void append(const std::string& key, const std::string& value);
 
         void expire(const std::string& key , const int& time);
+
+        int ttl(const std::string& key);
+
+        bool persist(const std::string& key);
 };
 #endif

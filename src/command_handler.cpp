@@ -73,6 +73,28 @@ void CommandHandler::execute(const std::string& input){
         std::cout << "OK" << std::endl;
         logger.log("Key expiration set");
     }
+    else if (command == "TTL") {
+        std::string key;
+        if(!(ss >> key)){
+            std::cout << "Invalid command" << std::endl;
+            logger.log("ERROR");
+            return;
+        }
+
+        std::cout << db.ttl(key) << std::endl;
+        logger.log("TTL checked");
+    }
+    else if (command == "PERSIST") {
+        std::string key;
+        if(!(ss >> key)){
+            std::cout << "Invalid command" << std::endl;
+            logger.log("ERROR");
+            return;
+        }
+
+        std::cout << (db.persist(key) ? 1 : 0) << std::endl;
+        logger.log("Expiration removed");
+    }
     else if (command == "EXIT") {
         std::cout << "Exiting Mini-Redis..." << std::endl;
         logger.log("BYE BYE");
